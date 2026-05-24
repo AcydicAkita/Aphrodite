@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APHRODITE3D — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Unbounded:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f0ece4;
+    --accent: #ff3c5f;
+    --accent2: #c8ff3c;
+    --accent3: #3caaff;
+    --dim: #1a1a1a;
+    --border: #2a2a2a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    padding: 3rem 4rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: 'PORTFOLIO';
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 12vw, 10rem);
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border);
+    pointer-events: none;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .site-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-title span {
+    color: var(--accent);
+  }
+
+  .site-title .handle {
+    display: block;
+    font-size: 0.35em;
+    font-weight: 400;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    margin-top: 0.5rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+
+  nav a:hover { color: var(--accent); }
+  nav a:hover::after { width: 100%; }
+
+  .nav-nsfw {
+    background: var(--accent);
+    color: var(--black) !important;
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  .nav-nsfw::after { display: none !important; }
+  .nav-nsfw:hover { background: var(--accent2) !important; color: var(--black) !important; }
+
+  /* TICKER */
+  .ticker {
+    background: var(--accent);
+    color: var(--black);
+    padding: 0.4rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 20s linear infinite;
+  }
+
+  .ticker-inner span { margin: 0 3rem; }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #666;
+    margin-right: 0.5rem;
+  }
+
+  .filter-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: #666;
+    padding: 0.4rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(200, 255, 60, 0.05);
+  }
+
+  /* GALLERY */
+  .gallery-wrap {
+    padding: 3rem 4rem;
+  }
+
+  .gallery {
+    columns: 4 280px;
+    column-gap: 1.2rem;
+  }
+
+  .gallery-item {
+    break-inside: avoid;
+    margin-bottom: 1.2rem;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    background: var(--dim);
+  }
+
+  .gallery-item img {
+    width: 100%;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    filter: saturate(0.85);
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.04);
+    filter: saturate(1.1);
+  }
+
+  /* HOVER OVERLAY */
+  .gallery-item .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(10,10,10,0.95) 0%,
+      rgba(10,10,10,0.3) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.2rem;
+  }
+
+  .gallery-item:hover .overlay { opacity: 1; }
+
+  .overlay-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+  }
+
+  .overlay-date {
+    font-size: 0.65rem;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .overlay-tag {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    background: var(--accent);
+    color: var(--black);
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .gallery-item:hover .overlay-tag { opacity: 1; }
+
+  /* ACCENT BORDER ON HOVER */
+  .gallery-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .gallery-item:hover::before { opacity: 1; }
+
+  /* LIGHTBOX */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.97);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox-inner {
+    position: relative;
+    max-width: 90vw;
+    max-height: 80vh;
+  }
+
+  .lightbox-inner img {
+    max-width: 100%;
+    max-height: 80vh;
+    display: block;
+    object-fit: contain;
+  }
+
+  /* WATERMARK CANVAS */
+  .lightbox-inner canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lightbox-meta {
+    margin-top: 1.2rem;
+    text-align: center;
+  }
+
+  .lightbox-meta .lb-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .lightbox-meta .lb-date {
+    font-size: 0.7rem;
+    color: var(--accent2);
+    letter-spacing: 0.2em;
+    margin-top: 0.3rem;
+    text-transform: uppercase;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 2rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    z-index: 10001;
+  }
+
+  .lightbox-close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* RIGHT-CLICK BLOCK */
+  .lightbox-inner { user-select: none; -webkit-user-drag: none; }
+
+  /* PASSWORD GATE */
+  .pw-gate {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 20000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .pw-gate.open { display: flex; }
+
+  .pw-gate-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .pw-gate-sub {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    text-align: center;
+  }
+
+  .pw-gate-sub a {
+    color: var(--accent2);
+    text-decoration: none;
+  }
+
+  .pw-form {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+
+  .pw-form input {
+    background: var(--dim);
+    border: none;
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.8rem 1.2rem;
+    outline: none;
+    width: 260px;
+    letter-spacing: 0.1em;
+  }
+
+  .pw-form input::placeholder { color: #444; }
+
+  .pw-form button {
+    background: var(--accent);
+    border: none;
+    color: var(--black);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.8rem 1.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.2s;
+  }
+
+  .pw-form button:hover { background: var(--accent2); }
+
+  .pw-error {
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    height: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-handle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  .footer-copy {
+    font-size: 0.65rem;
+    color: #444;
+    letter-spacing: 0.1em;
+  }
+
+  /* DECORATIVE CORNER */
+  .corner-decor {
+    position: fixed;
+    bottom: 2rem;
+    left: 2rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--border);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  @media (max-width: 768px) {
+    header, .filter-bar, .gallery-wrap, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    header::after { display: none; }
+    .gallery { columns: 2 160px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner-decor">@APHRODITE3D — FREELANCE ARTIST</div>
+
+<!-- PASSWORD GATE -->
+<div class="pw-gate" id="pwGate">
+  <div class="pw-gate-title">MEMBERS ONLY</div>
+  <p class="pw-gate-sub">Subscribe on <a href="https://patreon.com" target="_blank">Patreon</a> for the monthly password</p>
+  <div class="pw-form">
+    <input type="password" id="pwInput" placeholder="Enter password..." />
+    <button onclick="checkPassword()">ENTER</button>
+  </div>
+  <div class="pw-error" id="pwError"></div>
+  <button onclick="document.getElementById('pwGate').classList.remove('open')" style="background:none;border:none;color:#444;font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;cursor:pointer;text-transform:uppercase;margin-top:1rem;">← back to gallery</button>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">✕ close</button>
+  <div class="lightbox-inner" id="lightboxInner" oncontextmenu="return false;">
+    <img id="lightboxImg" src="" alt="" draggable="false" />
+    <canvas id="watermarkCanvas"></canvas>
+  </div>
+  <div class="lightbox-meta">
+    <div class="lb-title" id="lightboxTitle"></div>
+    <div class="lb-date" id="lightboxDate"></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="site-title">
+      APHRO<span>DITE</span>
+      <span class="handle">@aphrodite3D</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#commissions">Commissions</a>
+    <a href="#" class="nav-nsfw" onclick="openNSFW(event)">🔒 NSFW</a>
+  </nav>
+</header>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>FREELANCE ARTIST</span>
+    <span>✦</span>
+    <span>CHARACTER DESIGN</span>
+    <span>✦</span>
+    <span>COMIC LINEART</span>
+    <span>✦</span>
+    <span>3D MODELING</span>
+    <span>✦</span>
+    <span>VTUBER ASSETS</span>
+    <span>✦</span>
+    <span>OPEN FOR COMMISSIONS</span>
+    <span>✦</span>
+    <span>FREELANCE ARTIST</span>
+    <span>✦</span>
+    <span>CHARACTER DESIGN</span>
+    <span>✦</span>
+    <span>COMIC LINEART</span>
+    <span>✦</span>
+    <span>3D MODELING</span>
+    <span>✦</span>
+    <span>VTUBER ASSETS</span>
+    <span>✦</span>
+    <span>OPEN FOR COMMISSIONS</span>
+    <span>✦</span>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="gallery">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="filterGallery('all', this)">All</button>
+  <button class="filter-btn" onclick="filterGallery('character', this)">Character Design</button>
+  <button class="filter-btn" onclick="filterGallery('comic', this)">Comic Art</button>
+  <button class="filter-btn" onclick="filterGallery('3d', this)">3D / VTuber</button>
+  <button class="filter-btn" onclick="filterGallery('illustration', this)">Illustration</button>
+  <span class="filter-label" style="margin-left:auto;">Sort:</span>
+  <button class="filter-btn sort-btn active" id="sortNewest" onclick="setSort('newest', this)">Newest First</button>
+  <button class="filter-btn sort-btn" id="sortOldest" onclick="setSort('oldest', this)">Oldest First</button>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-wrap">
+  <div class="gallery" id="mainGallery">
+    <!-- Items injected by JS -->
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-handle">@APHRODITE3D</div>
+  <div class="footer-copy">© 2026 Aphrodite3D · All rights reserved · Unauthorized use prohibited</div>
+</footer>
+
+<script>
+// ---- DEMO ARTWORK DATA ----
+// Replace src with your actual image paths. 
+// Colors here stand in for real images in this demo.
+const artworks = [
+  { id:1, title:"pidge", date:"2019-03-22", tag:"CHARACTER DESIGN", category:"character", color:"#1a0a2e", accent:"#c8a0ff", h:380 },
+  { id:2, title:"1st bakugou", date:"2020-03-08", tag:"COMIC ART", category:"comic", color:"#0a1a0a", accent:"#3cff6a", h:520 },
+  { id:3, title:"1st Deku", date:"2020-03-08", tag:"3D / VTUBER", category:"3d", color:"#1a0a0a", accent:"#ff3c5f", h:440 },
+  { id:4, title:"fuck the coronavirus", date:"2020-03-09", tag:"CHARACTER DESIGN", category:"character", color:"#0a0a1a", accent:"#3caaff", h:600 },
+  { id:5, title:"the vibes", date:"2020-03-11", tag:"CHARACTER DESIGN", category:"illustration", color:"#1a1a0a", accent:"#ffcc3c", h:360 },
+  { id:6, title:"bakugou and the boyfs", date:"2020-03-17", tag:"CHARACTER DESIGN", category:"character", color:"#1a0a1a", accent:"#ff3caa", h:500 },
+  { id:7, title:"tabaxi teifling", date:"2020-03-15", tag:"3D / VTUBER", category:"3d", color:"#0a1a1a", accent:"#3cffd4", h:420 },
+  { id:8, title:"aoba and noiz", date:"2020-03-18", tag:"CHARACTER DESIGN", category:"character", color:"#0d0d0d", accent:"#ff6b3c", h:560 },
+  { id:9, title:"pidge and keith", date:"2020-03-21", tag:"COMIC ART", category:"comic", color:"#0a0d0a", accent:"#c8ff3c", h:340 },
+  { id:10, title:"Golden Commission", date:"2025-11-28", tag:"ILLUSTRATION", category:"illustration", color:"#1a1500", accent:"#ffd700", h:480 },
+  { id:11, title:"Blender Hair Study", date:"2025-11-12", tag:"3D / VTUBER", category:"3d", color:"#001a1a", accent:"#00e5ff", h:390 },
+  { id:12, title:"Character Lineup", date:"2025-10-30", tag:"ILLUSTRATION", category:"illustration", color:"#150010", accent:"#e040fb", h:540 },
+];
+
+function formatDate(d) {
+  const [y,m,day] = d.split('-');
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  return `${months[parseInt(m)-1]} ${day}, ${y}`;
+}
+
+function buildGallery(items) {
+  const gallery = document.getElementById('mainGallery');
+  gallery.innerHTML = '';
+  items.forEach(art => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    item.dataset.category = art.category;
+    item.style.cssText = `height:auto;`;
+
+    // Placeholder colored SVG as stand-in for real images
+    const svgBg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="400" height="${art.h}" viewBox="0 0 400 ${art.h}">
+        <defs>
+          <linearGradient id="g${art.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:${art.color}"/>
+            <stop offset="100%" style="stop-color:${art.accent}22"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="${art.h}" fill="url(#g${art.id})"/>
+        <text x="200" y="${art.h/2 - 20}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="${art.accent}88" letter-spacing="3">REPLACE WITH</text>
+        <text x="200" y="${art.h/2 + 5}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="${art.accent}88" letter-spacing="3">YOUR ARTWORK</text>
+        <text x="200" y="${art.h/2 + 30}" text-anchor="middle" font-family="sans-serif" font-size="9" fill="${art.accent}44" letter-spacing="2">${art.title.toUpperCase()}</text>
+        <line x1="160" y1="${art.h/2-50}" x2="240" y2="${art.h/2-50}" stroke="${art.accent}33" stroke-width="1"/>
+        <line x1="160" y1="${art.h/2+50}" x2="240" y2="${art.h/2+50}" stroke="${art.accent}33" stroke-width="1"/>
+      </svg>`;
+
+    const blob = new Blob([svgBg], {type:'image/svg+xml'});
+    const url = URL.createObjectURL(blob);
+
+    item.innerHTML = `
+      <img src="${url}" alt="${art.title}" draggable="false" />
+      <div class="overlay">
+        <span class="overlay-tag">${art.tag}</span>
+        <div class="overlay-title">${art.title}</div>
+        <div class="overlay-date">${formatDate(art.date)}</div>
+      </div>
+    `;
+
+    item.addEventListener('click', () => openLightbox(url, art.title, art.date, art.color, art.accent, art.h));
+    gallery.appendChild(item);
+  });
+}
+
+let currentCategory = 'all';
+let currentSort = 'newest';
+
+function getSorted(items) {
+  return [...items].sort((a, b) => {
+    return currentSort === 'newest'
+      ? new Date(b.date) - new Date(a.date)
+      : new Date(a.date) - new Date(b.date);
+  });
+}
+
+function getFiltered() {
+  const filtered = currentCategory === 'all' ? artworks : artworks.filter(a => a.category === currentCategory);
+  return getSorted(filtered);
+}
+
+buildGallery(getSorted(artworks));
+
+// ---- FILTER ----
+function filterGallery(cat, btn) {
+  document.querySelectorAll('.filter-btn:not(.sort-btn)').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCategory = cat;
+  buildGallery(getFiltered());
+}
+
+// ---- SORT ----
+function setSort(order, btn) {
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSort = order;
+  buildGallery(getFiltered());
+}
+
+// ---- LIGHTBOX + WATERMARK ----
+function openLightbox(src, title, date, bgColor, accent, h) {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightboxImg');
+  const canvas = document.getElementById('watermarkCanvas');
+
+  img.src = src;
+  document.getElementById('lightboxTitle').textContent = title;
+  document.getElementById('lightboxDate').textContent = formatDate(date);
+
+  img.onload = () => {
+    const rect = img.getBoundingClientRect();
+    drawWatermark(canvas, rect.width || img.naturalWidth, rect.height || img.naturalHeight);
+  };
+
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function drawWatermark(canvas, w, h) {
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const text = '@aphrodite3D';
+  const fontSize = Math.max(14, w * 0.032);
+  ctx.font = `bold ${fontSize}px "Space Mono", monospace`;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const angle = -35 * Math.PI / 180;
+  const spacing = fontSize * 5;
+
+  // Tile diagonally
+  const diagLen = Math.sqrt(w*w + h*h);
+  const steps = Math.ceil(diagLen / spacing) + 4;
+
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(angle);
+
+  for (let row = -steps; row <= steps; row++) {
+    for (let col = -steps; col <= steps; col++) {
+      ctx.fillText(text, col * spacing, row * spacing * 1.4);
+    }
+  }
+  ctx.restore();
+}
+
+function closeLightbox(e) {
+  if (e && e.target !== document.getElementById('lightbox') && !e.target.classList.contains('lightbox-close')) return;
+  if (!e) {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+    return;
+  }
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// ---- NSFW PASSWORD GATE ----
+// Change this to your actual monthly password
+const CURRENT_PASSWORD = 'yournmonthlypassword';
+
+function openNSFW(e) {
+  e.preventDefault();
+  document.getElementById('pwGate').classList.add('open');
+  setTimeout(() => document.getElementById('pwInput').focus(), 100);
+}
+
+function checkPassword() {
+  const val = document.getElementById('pwInput').value.trim();
+  const err = document.getElementById('pwError');
+  if (val === CURRENT_PASSWORD) {
+    document.getElementById('pwGate').classList.remove('open');
+    err.textContent = '';
+    window.location.href = 'aphrodite-members.html';
+  } else {
+    err.textContent = '✗ Incorrect password. Subscribe on Patreon for access.';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+document.getElementById('pwInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPassword();
+});
+
+// Block right-click on lightbox images
+document.getElementById('lightboxImg').addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
